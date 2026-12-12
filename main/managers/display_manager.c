@@ -4320,8 +4320,8 @@ static void display_manager_set_backlight_raw(uint8_t percentage) {
     percentage = (percentage * max_brightness) / 100;
     if (percentage > 100) percentage = 100;
 
-#ifdef CONFIG_USE_TDISPLAY_S3
-    // TDisplay S3 backlight now uses LEDC for PWM control
+#if defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C)
+    // I80 display backlight uses LEDC for PWM control
     uint32_t duty = (percentage * ((1 << LEDC_TIMER_10_BIT) - 1)) / 100;
     ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
