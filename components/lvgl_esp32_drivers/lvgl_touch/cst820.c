@@ -10,6 +10,7 @@
 #endif
 #include "cst820.h"
 #include "i2c_shared.h"
+#include "sdkconfig.h"
 
 #define TAG "CST820"
 #define I2C_MASTER_TIMEOUT_MS 50
