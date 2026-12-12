@@ -525,6 +525,16 @@ menu "Ghost ESP Options"
             default n
             help
                 Enable support for LilyGo T-Display S3 with ST7789 display and CST816 touch.
+
+        config USE_CYD_S022C
+            bool "Enable ESP32-2432S022C (ST7789 I80 + CST820)"
+            default n
+            depends on IDF_TARGET_ESP32 && WITH_SCREEN && USE_TOUCHSCREEN
+            help
+                Enable the Sunton ESP32-2432S022C 2.2-inch CYD board.
+                Uses an ST7789 240x320 panel over an 8-bit I80 bus and
+                CST820 capacitive touch over I2C (SDA=21, SCL=22).
+                The board has 4MB flash and no PSRAM.
         
         config USE_HW_KB
             bool "Enable Hardware Keyboard"
