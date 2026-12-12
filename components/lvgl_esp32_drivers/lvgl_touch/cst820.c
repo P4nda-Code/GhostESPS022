@@ -28,6 +28,13 @@ static bool s_cst820_bus_owned = false;
 #define TOUCH_RST_PIN 13
 #define TOUCH_SDA_PIN 6
 #define TOUCH_SCL_PIN 7
+#elif CONFIG_USE_CYD_S022C
+/* S022C: CST820 is on I2C SDA=21/SCL=22. INT and RST are not routed. */
+#define TOUCH_I2C_PORT 0
+#define TOUCH_INT_PIN -1
+#define TOUCH_RST_PIN -1
+#define TOUCH_SDA_PIN 21
+#define TOUCH_SCL_PIN 22
 #elif CONFIG_USE_TDISPLAY_S3
 /* T-Display S3: touch is a CST816 on SDA=18/SCL=17, INT=16, RESET=21.
  * The CYD defaults (INT=21, RST=25) are wrong here: GPIO 25 does not exist
