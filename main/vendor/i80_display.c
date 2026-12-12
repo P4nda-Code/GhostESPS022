@@ -87,7 +87,7 @@ esp_err_t i80_display_init(void)
 
     esp_lcd_panel_dev_config_t panel_config = {
         .reset_gpio_num = I80_PANEL_RESET_GPIO,
-        .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
+        .rgb_ele_order = CONFIG_USE_CYD_S022C ? LCD_RGB_ELEMENT_ORDER_BGR : LCD_RGB_ELEMENT_ORDER_RGB,
         .bits_per_pixel = 16,
     };
     ret = esp_lcd_new_panel_st7789(io_handle, &panel_config, &panel_handle);
