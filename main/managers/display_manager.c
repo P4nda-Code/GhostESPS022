@@ -115,7 +115,7 @@ static i2c_master_bus_handle_t s_touch_i2c_bus = NULL;
 #include "vendor/m5/m5gfx_wrapper.h"
 #endif
 
-#ifdef CONFIG_USE_TDISPLAY_S3
+#if defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C)
 #include "../vendor/i80_display.h"
 #include "lvgl_touch/touch_driver.h"
 #endif
@@ -818,7 +818,7 @@ static __attribute__((unused)) void invert_flush_cb(lv_disp_drv_t *drv, const lv
     
 #if defined(CONFIG_USE_CARDPUTER) || defined(CONFIG_USE_CARDPUTER_ADV) || defined(CONFIG_IS_ATOMS3R)
     m5stack_lvgl_render_callback(drv, area, color_p);
-#elif defined(CONFIG_USE_TDISPLAY_S3)
+#elif defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C)
     i80_display_flush_cb(drv, area, color_p);
 #elif defined(CONFIG_CROWPANEL_ADVANCED_P4)
     crowpanel_p4_display_flush_cb(drv, area, color_p);
@@ -2165,7 +2165,7 @@ void display_manager_init(void) {
   apply_power_management_config(settings_get_power_save_enabled(&G_Settings));
 
   // Configure LEDC timer for backlight (only for PWM boards or TDisplay S3)
-#if defined(CONFIG_USE_TDISPLAY_S3) || (defined(CONFIG_LV_DISP_BACKLIGHT_PWM) && !defined(CONFIG_IS_ATOMS3R))
+#if defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C) || (defined(CONFIG_LV_DISP_BACKLIGHT_PWM) && !defined(CONFIG_IS_ATOMS3R))
   ledc_timer_config_t ledc_timer = {
       .speed_mode = LEDC_LOW_SPEED_MODE,
       .duty_resolution = LEDC_TIMER_10_BIT,
@@ -2185,8 +2185,8 @@ void display_manager_init(void) {
       .channel = LEDC_CHANNEL_0,
       .timer_sel = BACKLIGHT_TIMER,
       .intr_type = LEDC_INTR_DISABLE,
-#ifdef CONFIG_USE_TDISPLAY_S3
-      .gpio_num = I80_BUS_BL_GPIO, // Use I80 backlight pin for TDisplay S3
+#if defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C)
+      .gpio_num = I80_BUS_BL_GPIO, // I80 panel backlight pin
 #else
       .gpio_num = CONFIG_LV_DISP_PIN_BCKL,
 #endif
@@ -2194,7 +2194,7 @@ void display_manager_init(void) {
       .hpoint = 0,
       .sleep_mode = LEDC_SLEEP_MODE_KEEP_ALIVE,
   };
-  #ifdef CONFIG_USE_TDISPLAY_S3
+  #if defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C)
   ledc_channel_config(&ledc_channel);
   #else
   if (CONFIG_LV_DISP_PIN_BCKL >= 0) {
@@ -2205,7 +2205,7 @@ void display_manager_init(void) {
   #endif
   ESP_LOGI(TAG, "display_manager: LEDC configured, free internal RAM: %d bytes",
            (int)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
-#endif // CONFIG_USE_TDISPLAY_S3 || CONFIG_LV_DISP_BACKLIGHT_PWM
+#endif // I80 boards or CONFIG_LV_DISP_BACKLIGHT_PWM
 
 #ifdef CONFIG_USE_TDECK
 set_keyboard_brightness(0xFF); // Set to 100% brightness
@@ -2340,7 +2340,7 @@ ESP_LOGI(TAG, "T-Deck trackball ISRs registered");
 #endif
 #if defined(CONFIG_USE_CARDPUTER) || defined(CONFIG_USE_CARDPUTER_ADV) || defined(CONFIG_IS_ATOMS3R)
   init_m5gfx_display();
-#elif defined(CONFIG_USE_TDISPLAY_S3)
+#elif defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C)
   esp_err_t ret = i80_display_init();
   if (ret != ESP_OK) {
     ESP_LOGE(TAG, "I80 display initialization failed: %s", esp_err_to_name(ret));
@@ -2416,7 +2416,7 @@ ESP_LOGI(TAG, "T-Deck trackball ISRs registered");
 #if defined(CONFIG_USE_CARDPUTER) || defined(CONFIG_USE_CARDPUTER_ADV) || defined(CONFIG_IS_ATOMS3R)
   int width = get_m5gfx_width();
   int height = get_m5gfx_height();
-#elif defined(CONFIG_USE_TDISPLAY_S3)
+#elif defined(CONFIG_USE_TDISPLAY_S3) || defined(CONFIG_USE_CYD_S022C)
   int width = I80_LCD_H_RES;
   int height = I80_LCD_V_RES;
 #elif defined(CONFIG_CROWPANEL_ADVANCED_P4)
