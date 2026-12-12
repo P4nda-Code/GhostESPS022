@@ -112,14 +112,15 @@ esp_err_t i80_display_init(void)
     }
     ESP_LOGI(TAG, "Panel initialization completed");
 
-    ret = esp_lcd_panel_invert_color(panel_handle, true);
+    ret = esp_lcd_panel_invert_color(panel_handle, CONFIG_USE_CYD_S022C ? false : true);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to invert color: %s", esp_err_to_name(ret));
         return ret;
     }
     ESP_LOGI(TAG, "Color inversion set");
 
-    // Configure for TDisplay S3 landscape orientation (correct orientation)
+#if !CONFIG_USE_CYD_S022C
+    // TDisplay S3 uses landscape orientation; S022C is native portrait 240x320.
     ret = esp_lcd_panel_mirror(panel_handle, true, false);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to configure panel mirroring: %s", esp_err_to_name(ret));
@@ -127,13 +128,13 @@ esp_err_t i80_display_init(void)
     }
     ESP_LOGI(TAG, "Panel mirroring configured (X-axis mirrored)");
 
-    // Swap X/Y coordinates for 90° clockwise rotation (landscape mode)
     ret = esp_lcd_panel_swap_xy(panel_handle, true);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to set panel rotation: %s", esp_err_to_name(ret));
         return ret;
     }
     ESP_LOGI(TAG, "Panel rotation set for 90° clockwise landscape");
+#endif
 
     ret = esp_lcd_panel_disp_on_off(panel_handle, true);
     if (ret != ESP_OK) {
@@ -159,8 +160,13 @@ void i80_display_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t 
 
     int offsetx1 = area->x1;
     int offsetx2 = area->x2;
+#if CONFIG_USE_CYD_S022C
+    int offsety1 = area->y1;
+    int offsety2 = area->y2;
+#else
     int offsety1 = area->y1 + 35; // TDisplay S3 Y offset
     int offsety2 = area->y2 + 35;
+#endif
 
     // Debug first few flush calls
     static int flush_count = 0;
