@@ -1,6 +1,8 @@
 #ifndef I80_DISPLAY_H
 #define I80_DISPLAY_H
 
+#include "sdkconfig.h"
+
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_vendor.h"
 #include "esp_lcd_panel_ops.h"
@@ -12,6 +14,29 @@
 extern "C" {
 #endif
 
+#if CONFIG_USE_CYD_S022C
+// Sunton ESP32-2432S022C: ST7789 240x320 over an 8-bit I80 bus.
+// GPIO32/33 are valid I80 data pins on the original ESP32.
+#define I80_BUS_WR_GPIO         4
+#define I80_BUS_DC_GPIO         16
+#define I80_BUS_D0_GPIO         15
+#define I80_BUS_D1_GPIO         13
+#define I80_BUS_D2_GPIO         12
+#define I80_BUS_D3_GPIO         14
+#define I80_BUS_D4_GPIO         27
+#define I80_BUS_D5_GPIO         25
+#define I80_BUS_D6_GPIO         33
+#define I80_BUS_D7_GPIO         32
+#define I80_BUS_RD_GPIO         2
+#define I80_BUS_BL_GPIO         0
+#define I80_PANEL_RESET_GPIO   -1
+#define I80_PANEL_CS_GPIO      17
+#define I80_LCD_PIXEL_CLOCK_HZ  (20 * 1000 * 1000)
+#define I80_LCD_H_RES           240
+#define I80_LCD_V_RES           320
+#define I80_LCD_CMD_BITS        8
+#define I80_LCD_PARAM_BITS      8
+#else
 // TDisplay S3 I80 pins
 #define I80_BUS_WR_GPIO     8
 #define I80_BUS_DC_GPIO     7
@@ -34,6 +59,7 @@ extern "C" {
 #define I80_LCD_V_RES           170
 #define I80_LCD_CMD_BITS        8
 #define I80_LCD_PARAM_BITS      8
+#endif
 
 esp_err_t i80_display_init(void);
 void i80_display_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_p);
